@@ -1,0 +1,5 @@
+/fingerprint
+/bin/
+*.exe
+*.test
+*.out
