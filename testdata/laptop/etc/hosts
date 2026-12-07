@@ -1,0 +1,5 @@
+# local hosts
+127.0.0.1 localhost
+10.0.0.5 dev.internal dev
+::1 ip6-localhost ip6-loopback
+# comment only

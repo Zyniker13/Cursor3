@@ -1,0 +1,2 @@
+7f0000000000-7f0000001000 r-xp 00000000 00:00 1 /usr/lib/x86_64-linux-gnu/libc.so.6
+7f0000001000-7f0000002000 r-xp 00000000 00:00 2 /usr/lib/DO-NOT-LEAK-MAPS/ld-linux-x86-64.so.2
