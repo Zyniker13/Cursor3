@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/Zyniker13/Cursor3/internal/redact"
 	"github.com/Zyniker13/Cursor3/internal/report"
 )
 
@@ -100,6 +101,44 @@ func TestJavaVersionFromStderr(t *testing.T) {
 	}
 	if !strings.Contains(rep.Stable.Toolchain.Tools[0].Version, "openjdk version") {
 		t.Fatalf("%+v", rep.Stable.Toolchain.Tools[0])
+	}
+}
+
+func TestVersionRedactsBeforeLengthCap(t *testing.T) {
+	root := t.TempDir()
+	touchTool(t, root, "usr/bin/git")
+	token := "ghp_" + strings.Repeat("Z", 36)
+	// The token starts past the 200-byte cap, with fewer than 20 token
+	// characters inside that window, so a clip-then-match would keep a prefix.
+	banner := strings.Repeat("v", 190) + " " + token
+	rep := Collect(Input{
+		FS:      DirFS{Root: root},
+		Environ: []string{"PATH=/usr/bin"},
+		System:  System{GOOS: "linux"},
+		Runner:  mapRunner{stdout: map[string]string{"git": banner + "\n"}},
+	})
+	if len(rep.Stable.Toolchain.Tools) != 1 {
+		t.Fatalf("%+v", rep.Stable.Toolchain.Tools)
+	}
+	got := rep.Stable.Toolchain.Tools[0].Version
+	if got != redact.Placeholder(banner) {
+		t.Fatalf("version = %q", got)
+	}
+	blob := mustTextAndJSON(t, rep)
+	if strings.Contains(blob, "ghp_") || strings.Contains(blob, "ZZZZ") {
+		t.Fatalf("truncated version leaked token prefix:\n%s", blob)
+	}
+
+	plain := strings.Repeat("b", 250)
+	plainRep := Collect(Input{
+		FS:      DirFS{Root: root},
+		Environ: []string{"PATH=/usr/bin"},
+		System:  System{GOOS: "linux"},
+		Runner:  mapRunner{stdout: map[string]string{"git": plain + "\n"}},
+	})
+	want := plain[:200] + "..."
+	if plainRep.Stable.Toolchain.Tools[0].Version != want {
+		t.Fatalf("plain version = %q", plainRep.Stable.Toolchain.Tools[0].Version)
 	}
 }
 

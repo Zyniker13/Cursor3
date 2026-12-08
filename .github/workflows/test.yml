@@ -8,7 +8,10 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      # v4 runs `git init` without an object format. This repo is SHA-256, so
+      # that checkout fails with "couldn't find remote ref" on the commit id.
+      # v6 detects the 64-character id and passes --object-format=sha256.
+      - uses: actions/checkout@v6
       - uses: actions/setup-go@v5
         with:
           go-version: "1.22.x"

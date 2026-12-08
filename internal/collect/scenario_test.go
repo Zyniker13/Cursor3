@@ -236,6 +236,7 @@ func TestLaptopVsCIDiffHints(t *testing.T) {
 		"libc differs:",
 		"working directory differs:",
 		"root filesystem differs:",
+		"kernel differs:",
 	} {
 		if !strings.Contains(text, hint) {
 			t.Errorf("diff missing hint %q\n%s", hint, text)

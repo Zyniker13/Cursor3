@@ -129,10 +129,13 @@ func toolVersion(ctx context.Context, runner Runner, host string, args []string)
 		line = firstLine(stderr)
 	}
 	if line != "" {
-		if len(line) > 200 {
+		// Classify the full line. Capping first can split a token, PEM, or
+		// credential URL so the stored prefix no longer matches a secret pattern.
+		line = redact.Apply("", line)
+		if !redact.IsRedactedPlaceholder(line) && len(line) > 200 {
 			line = line[:200] + "..."
 		}
-		return redact.Apply("", line)
+		return line
 	}
 	if err == nil {
 		return ""
